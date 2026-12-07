@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<header class="site-header" th:fragment="header">
+    <div class="header-inner">
+        <a class="brand" href="/" aria-label="Bharat OneID home">
+            <span class="brand-mark" aria-hidden="true">B</span>
+            <span class="brand-name">Bharat <span>OneID</span></span>
+        </a>
+        <nav class="site-nav" th:if="${isSignedIn}" aria-label="Main navigation">
+            <a href="/" th:classappend="${currentPath == '/'} ? 'is-active' : ''" th:attr="aria-current=${currentPath == '/'} ? 'page' : null">Home</a>
+            <a href="/programs" th:classappend="${#strings.startsWith(currentPath, '/programs')} ? 'is-active' : ''" th:attr="aria-current=${#strings.startsWith(currentPath, '/programs')} ? 'page' : null">Programs</a>
+            <a href="/applications" th:classappend="${#strings.startsWith(currentPath, '/applications')} ? 'is-active' : ''" th:attr="aria-current=${#strings.startsWith(currentPath, '/applications')} ? 'page' : null">My applications</a>
+            <a href="/profile" th:classappend="${#strings.startsWith(currentPath, '/profile')} ? 'is-active' : ''" th:attr="aria-current=${#strings.startsWith(currentPath, '/profile')} ? 'page' : null">OneID profile</a>
+            <a href="/admin" th:if="${isOneIdAdmin}" th:classappend="${#strings.startsWith(currentPath, '/admin')} ? 'is-active' : ''" th:attr="aria-current=${#strings.startsWith(currentPath, '/admin')} ? 'page' : null">Staff</a>
+        </nav>
+        <div class="header-actions">
+            <a class="header-account" th:if="${isSignedIn}" href="/account">Account</a>
+            <a class="button button--small" th:unless="${isSignedIn}" href="/login">Sign in</a>
+            <form th:if="${isSignedIn}" th:action="@{/logout}" method="post"><button class="button-link" type="submit">Sign out</button></form>
+        </div>
+    </div>
+    <div class="demo-strip"><span class="demo-dot" aria-hidden="true"></span><span aria-hidden="true">ⓘ</span> Learning demo</div>
+</header>
+
+<footer class="site-footer" th:fragment="footer">
+    <div class="footer-inner"><span>Bharat OneID</span><span class="footer-warning"><span aria-hidden="true">ⓘ</span> Demo only. Use made-up details; not an official service.</span><a href="/privacy">Privacy</a></div>
+</footer>
+</body>
+</html>

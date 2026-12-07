@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f5f0">
+    <title>Your OneID account · Bharat OneID</title>
+    <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<div th:replace="~{fragments/layout :: header}"></div>
+<main class="page page--wide">
+    <section class="page-intro">
+        <p class="eyebrow">OneID account</p>
+        <h1>Your account, in one place</h1>
+        <p class="lead">This local demo keeps a private account reference so your sign-in can be connected to your practice activity.</p>
+    </section>
+    <aside class="notice"><strong>Learning demo.</strong> This reference is created by this project. It is not an official identity number and cannot be used with public services.</aside>
+    <section class="account-box" aria-labelledby="identity-details-heading">
+        <h2 id="identity-details-heading">Sign-in identity</h2>
+        <div class="account-row">
+            <p class="account-label">Your local OneID reference</p>
+            <code th:text="${profile.oneIdNumber()}">BOI-REFERENCE</code>
+        </div>
+        <div class="account-row">
+            <p class="account-label">Sign-in provider</p>
+            <code th:text="${account.identityIssuer}">local identity provider</code>
+        </div>
+        <div class="account-row">
+            <p class="account-label">Local account created</p>
+            <time th:datetime="${account.createdAt}" th:text="${@utcTime.format(account.createdAt)}">Account date</time>
+        </div>
+    </section>
+    <section class="account-box" aria-labelledby="privacy-heading">
+        <h2 id="privacy-heading">What this demo keeps</h2>
+        <p>The sign-in provider checks your password. Bharat OneID stores your local account reference, profile details, annual household income, and generated sample document images you upload.</p>
+        <p class="muted">Use invented details and generated images only. During local signup, the fingerprint template remains in the sensor and the app stores a one-way digest of the paired card UID plus the sensor slot.</p>
+    </section>
+    <section class="account-box">
+        <h2>Your OneID demo profile</h2>
+        <p>Update your profile details and see the same OneID reference shown on your home page and profile card.</p>
+        <a class="button-secondary" href="/profile">View OneID</a>
+        <a class="button-secondary" href="/profile/edit">Edit profile and documents</a>
+    </section>
+    <section class="account-box" aria-labelledby="data-controls-heading">
+        <h2 id="data-controls-heading">Your data</h2>
+        <p>Download a copy of the profile information and practice applications saved for this demo account.</p>
+        <div class="button-row">
+            <a class="button-secondary" href="/account/export">Download my data</a>
+        </div>
+    </section>
+    <a class="back-link" href="/">← Back to your account home</a>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

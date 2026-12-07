@@ -1,0 +1,129 @@
+{
+  "realm": "bharat-oneid",
+  "enabled": true,
+  "displayName": "Bharat OneID Local Development",
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "resetPasswordAllowed": false,
+  "clients": [
+    {
+      "clientId": "bharat-oneid-api",
+      "name": "Bharat OneID API local test client",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": [
+        "https://oauth.pstmn.io/v1/callback",
+        "https://oauth.pstmn.io/v1/browser-callback"
+      ],
+      "webOrigins": [],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "defaultClientScopes": [
+        "basic",
+        "oneid-api-audience"
+      ]
+    },
+    {
+      "clientId": "bharat-oneid-web",
+      "name": "Bharat OneID Browser Demo",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": ["http://localhost:8080/login/oauth2/code/keycloak", "http://127.0.0.1:8080/login/oauth2/code/keycloak"],
+      "webOrigins": ["http://localhost:8080", "http://127.0.0.1:8080"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "defaultClientScopes": ["basic", "oneid-api-audience"],
+      "protocolMappers": [
+        {
+          "name": "realm roles for Bharat OneID",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "consentRequired": false,
+          "config": {
+            "multivalued": "true",
+            "userinfo.token.claim": "true",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "claim.name": "realm_access.roles",
+            "jsonType.label": "String"
+          }
+        }
+      ]
+    }
+  ],
+  "clientScopes": [
+    {
+      "name": "oneid-api-audience",
+      "description": "Adds the Bharat OneID API audience to access tokens.",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "true",
+        "display.on.consent.screen": "false"
+      },
+      "protocolMappers": [
+        {
+          "name": "bharat-oneid-api audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.client.audience": "bharat-oneid-api",
+            "id.token.claim": "false",
+            "access.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "roles": {
+    "realm": [
+      {
+        "name": "oneid-admin",
+        "description": "Local demo administration role; access to fictional application metadata only"
+      }
+    ]
+  },
+  "users": [
+    {
+      "username": "demo-citizen",
+      "email": "demo-citizen@example.test",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Demo",
+      "lastName": "Citizen",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "local-demo-change-me",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "demo-admin",
+      "email": "demo-admin@example.test",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Demo",
+      "lastName": "Administrator",
+      "realmRoles": ["oneid-admin"],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "local-admin-change-me",
+          "temporary": false
+        }
+      ]
+    }
+  ]
+}

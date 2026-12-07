@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f4f7f5"><title>Sign in · Bharat OneID</title>
+    <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<div th:replace="~{fragments/layout :: header}"></div>
+<main class="page page--narrow">
+    <section class="panel auth-panel">
+        <p class="eyebrow">Welcome back</p><h1>Sign in to Bharat OneID</h1>
+        <p class="lead">Enter your Bharat OneID number. The secure sign-in page will ask for your password.</p>
+        <p class="error" th:if="${param.invalidId}" role="alert">Enter a OneID number in the format BOI- followed by 32 letters or numbers.</p>
+        <p class="error" th:if="${param.profileSetupUnavailable}" role="alert">The local sign-in service could not be prepared. Check that Keycloak and the app are running, then try again.</p>
+        <p class="error" th:if="${param.accountMismatch}" role="alert">Keycloak returned a different account than the Bharat OneID number you entered. Sign in again and check the OneID number and password.</p>
+        <p class="error" th:if="${param.accountCheckUnavailable}" role="alert">The app could not verify which OneID signed in. Check that Keycloak is running, then try again.</p>
+        <form method="post" action="/login/continue" class="auth-form">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <label class="field" for="oneIdNumber">Bharat OneID number
+                <input id="oneIdNumber" name="oneIdNumber" type="text" inputmode="text" autocomplete="username" placeholder="BOI-…" pattern="[Bb][Oo][Ii]-[A-Fa-f0-9]{32}" maxlength="36" required>
+            </label>
+            <button type="submit">Continue to password <span aria-hidden="true">→</span></button>
+        </form>
+        <p class="muted auth-note">Your password is entered on the local identity provider’s protected sign-in page. This app never handles or stores it.</p>
+        <p class="auth-switch">New here? <a href="/signup">Create a Bharat OneID account</a></p>
+    </section>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

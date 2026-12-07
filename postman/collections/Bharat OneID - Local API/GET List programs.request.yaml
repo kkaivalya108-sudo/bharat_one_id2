@@ -1,0 +1,7 @@
+$kind: http-request
+description: "Lists the fictional demo program catalog. Expected result after authentication: 200 OK."
+url: http://localhost:8080/api/v1/programs
+method: GET
+headers:
+  Accept: application/json
+order: 1000

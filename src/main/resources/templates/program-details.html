@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f5f0">
+    <title th:text="${program.name + ' · Programme'}">Programme details · Bharat OneID</title>
+    <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<div th:replace="~{fragments/layout :: header}"></div>
+<main class="page page--narrow">
+    <article class="panel">
+        <p class="eyebrow">Programme details</p>
+        <h1 th:text="${program.name}">Demo program name</h1>
+        <p class="lead" th:text="${program.summary}">Programme description</p>
+        <section class="criteria-preview"><h2>Eligibility criteria</h2><p th:text="${assessment.criteriaSummary}">Criteria summary</p><p class="muted" th:text="${'Source: ' + assessment.sourceName}">Source</p><a th:if="${!assessment.sourceUrl.isEmpty()}" th:href="${assessment.sourceUrl}" target="_blank" rel="noopener noreferrer">Open criteria source ↗</a></section>
+        <section class="eligibility-result" th:classappend="${assessment.eligible} ? ' eligibility-result--yes' : ' eligibility-result--no'"><h2 th:text="${assessment.eligible ? 'Your OneID meets the listed criteria' : 'Your OneID is missing a requirement'}">Eligibility result</h2><ul class="eligibility-reasons" th:if="${!assessment.reasons.isEmpty()}"><li th:each="reason : ${assessment.reasons}" th:text="${reason}">Requirement</li></ul><p th:if="${assessment.eligible}">The application will use the name and profile details already saved in your OneID.</p></section>
+        <p class="error" th:if="${error == 'acknowledgement-required'}">Please check the confirmation box before continuing.</p>
+        <form method="post" th:if="${assessment.eligible}" th:action="@{/programs/{id}/applications(id=${program.id})}">
+            <input type="hidden" name="idempotencyKey" th:value="${idempotencyKey}">
+            <label class="check-row checkbox-consent"><input type="checkbox" name="demoAcknowledged" value="true" required> <span>I understand this is an educational practice application and is not sent to a government service.</span></label>
+            <button type="submit">Start application</button>
+        </form>
+        <p th:unless="${assessment.eligible}"><a class="button-secondary" href="/profile/edit">Update OneID profile</a></p>
+        <a class="back-link" href="/programs">← Back to programs</a>
+    </article>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

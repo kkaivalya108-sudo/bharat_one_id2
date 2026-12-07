@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f5f0">
+    <title>Programs · Bharat OneID</title>
+    <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<div th:replace="~{fragments/layout :: header}"></div>
+<main class="page page--wide">
+    <section class="page-intro">
+        <p class="eyebrow">Program catalog</p>
+        <h1>Explore programs</h1>
+        <p class="lead">See the programme requirements against your saved OneID profile before you start.</p>
+    </section>
+    <p class="catalog-hint"><span aria-hidden="true">ⓘ</span> These are preliminary profile matches based on selected state, category and income. The official programme may require more documents, study or admission conditions.</p>
+    <form class="search-form" method="get" action="/programs" role="search">
+        <label class="field field--grow" for="program-search">Search programs
+            <input id="program-search" name="q" type="search" maxlength="100" placeholder="Try a program name or keyword" th:value="${searchQuery}">
+        </label>
+        <button type="submit">Search</button>
+        <a class="clear-link" th:if="${!searchQuery.isEmpty()}" href="/programs">Clear</a>
+    </form>
+    <p class="results-meta" th:if="${!programCards.isEmpty()}"><strong th:text="${programCards.size()}">3</strong> programmes</p>
+    <section class="program-grid" th:if="${!programCards.isEmpty()}" aria-label="Programmes and your eligibility preview">
+        <article class="program-card program-card--eligibility" th:each="card : ${programCards}">
+            <div class="program-card-heading"><span class="plain-tag">Profile match</span><span class="eligibility-pill" th:classappend="${card.assessment.eligible} ? ' eligibility-pill--yes' : ' eligibility-pill--no'" th:text="${card.assessment.eligible ? 'Potential match' : 'Profile does not match yet'}">Profile does not match yet</span></div>
+            <h2 th:text="${card.program.name}">Program name</h2>
+            <p th:text="${card.program.summary}">Program description</p>
+            <div class="criteria-preview"><strong>Requirements</strong><p th:text="${card.assessment.criteriaSummary}">Eligibility criteria set by the program administrator.</p></div>
+            <ul class="eligibility-reasons" th:if="${!card.assessment.reasons.isEmpty()}"><li th:each="reason : ${card.assessment.reasons}" th:text="${reason}">Requirement not met</li></ul>
+            <div class="eligibility-source" th:if="${!card.assessment.sourceName.isEmpty()}"><span th:text="${'Criteria source: ' + card.assessment.sourceName}">Criteria source</span><a th:if="${!card.assessment.sourceUrl.isEmpty()}" th:href="${card.assessment.sourceUrl}" target="_blank" rel="noopener noreferrer">View source ↗</a></div>
+            <a class="button program-continue" th:if="${card.assessment.eligible}" th:href="@{/programs/{id}(id=${card.program.id})}">Continue <span aria-hidden="true">→</span></a>
+            <div class="not-eligible-actions" th:unless="${card.assessment.eligible}"><button type="button" disabled>Requirements not met</button><a class="program-link" href="/profile/edit">Update OneID profile <span aria-hidden="true">→</span></a></div>
+        </article>
+    </section>
+    <p class="empty-state" th:if="${programCards.isEmpty() and searchQuery.isEmpty()}">There are no active programmes to show right now.</p>
+    <p class="empty-state" th:if="${programCards.isEmpty() and !searchQuery.isEmpty()}">No programmes matched that search. Try another word or <a href="/programs">clear the search</a>.</p>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

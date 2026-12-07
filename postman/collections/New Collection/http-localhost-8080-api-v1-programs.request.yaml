@@ -1,0 +1,23 @@
+$kind: http-request
+name: http://localhost:8080/api/v1/programs
+description: ""
+url: http://localhost:8080/api/v1/me
+method: GET
+auth:
+  type: oauth2
+  credentials:
+    grant_type: authorization_code_with_pkce
+    authUrl: http://localhost:8081/realms/bharat-oneid/protocol/openid-connect/auth
+    accessTokenUrl: http://localhost:8081/realms/bharat-oneid/protocol/openid-connect/token
+    clientId: bharat-oneid-web
+    scope: openid oneid-api-audience
+    tokenName: bharat-oneid-token
+    addTokenTo: header
+    redirect_uri: https://oauth.pstmn.io/v1/callback
+    state: ""
+    accessToken: ""
+    tokenType: Bearer
+    requestAccessTokenLocally: true
+    useBrowser: false
+    client_authentication: header
+order: 1792058280425

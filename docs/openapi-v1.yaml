@@ -1,0 +1,357 @@
+openapi: 3.1.0
+info:
+  title: Bharat OneID Demo API
+  version: 1.0.0
+  description: >-
+    Protected API for the fictional local learning application. It does not submit
+    real benefit applications or make real eligibility decisions.
+servers:
+  - url: http://localhost:8080
+security:
+  - bearerToken: []
+paths:
+  /api/v1/me:
+    get:
+      summary: Read the signed-in person's own local account and demo profile
+      description: The account is derived from the access token. The fictional profile is self-managed, unverified, and not visible to staff.
+      responses:
+        '200':
+          description: Current account reference and fictional profile
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [personId, issuer, profile]
+                properties:
+                  personId: { type: string, format: uuid }
+                  issuer: { type: string, format: uri }
+                  profile:
+                    type: object
+                    required: [displayName, stateOrTerritory, birthDate, demoPhone, district, preferredLanguage, casteCategory, religion, annualHouseholdIncome, gender, ageYears, updatedAt]
+                    properties:
+                      displayName: { type: string, maxLength: 80 }
+                      stateOrTerritory: { type: string, maxLength: 100 }
+                      birthDate: { type: string, format: date }
+                      demoPhone: { type: string, maxLength: 4, pattern: '^[0-9]{0,4}$', description: Short contact sample fragment; not a complete phone number. }
+                      district: { type: string, maxLength: 80 }
+                      preferredLanguage: { type: string, maxLength: 40 }
+                      casteCategory: { type: string, enum: [GENERAL, OBC, SC, ST, OTHER] }
+                      religion: { type: string, enum: [HINDU, MUSLIM, CHRISTIAN, SIKH, BUDDHIST, JAIN, OTHER] }
+                      annualHouseholdIncome: { type: integer, minimum: 0, maximum: 1000000000, description: Self-entered sample amount in rupees; not verified. }
+                      gender: { type: [string, 'null'], enum: [MALE, FEMALE, TRANSGENDER, 'null'] }
+                      ageYears: { type: [integer, 'null'], minimum: 0, description: Calculated from date of birth using India local date. }
+                      updatedAt: { type: string, format: date-time }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/v1/programs:
+    get:
+      summary: List active fictional programs
+      parameters:
+        - name: q
+          in: query
+          required: false
+          description: Optional case-insensitive search in program name and summary; maximum 100 characters.
+          schema: { type: string, maxLength: 100 }
+      responses:
+        '200':
+          description: Active fictional program summaries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: [id, code, name, summary]
+                  properties:
+                    id: { type: string, format: uuid }
+                    code: { type: string }
+                    name: { type: string }
+                    summary: { type: string }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/v1/me/activity:
+    get:
+      summary: List the signed-in person's own safe account activity
+      description: Returns friendly event descriptions and UTC times only. The account is derived from the access token; the caller cannot choose another person ID.
+      parameters:
+        - name: page
+          in: query
+          required: false
+          description: Zero-based page number; defaults to 0.
+          schema: { type: integer, minimum: 0, default: 0 }
+        - name: size
+          in: query
+          required: false
+          description: Events per page; defaults to 20 and cannot exceed 50.
+          schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+      responses:
+        '200':
+          description: Safe activity events belonging to the authenticated account
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ActivityPage' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/v1/me/export:
+    get:
+      summary: Download the signed-in person's own minimized demo data
+      description: Returns the internal account reference, fictional profile, demo applications, and safe activity descriptions. It excludes credentials, tokens, email, government identifiers, and identity documents. The response is marked no-store and each download is recorded in the person's activity history.
+      responses:
+        '200':
+          description: JSON data export belonging to the authenticated account
+          headers:
+            Cache-Control:
+              description: Requests that the response is not saved as a reusable cache entry.
+              schema: { type: string, example: no-store }
+            Content-Disposition:
+              schema: { type: string, example: 'attachment; filename="bharat-oneid-my-data.json"' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PersonalDataExport' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/v1/service-applications:
+    get:
+      summary: List the signed-in person's demo applications
+      parameters:
+        - name: page
+          in: query
+          required: false
+          description: Zero-based page number; defaults to 0.
+          schema: { type: integer, minimum: 0, default: 0 }
+        - name: size
+          in: query
+          required: false
+          description: Items per page; defaults to 20 and cannot exceed 50.
+          schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+        - name: status
+          in: query
+          required: false
+          description: Optional current demo status filter. ALL returns every status.
+          schema: { type: string, enum: [ALL, SUBMITTED, WITHDRAWN], default: ALL }
+        - name: programId
+          in: query
+          required: false
+          description: Optional program UUID to show only the signed-in person's records for that program.
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Applications belonging to the authenticated account
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationPage'
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      summary: Create or replay a fictional demo application
+      description: The app evaluates the current fictional answers from the signed-in person's profile. Reuse the same Idempotency-Key when retrying the same request.
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateApplicationRequest' }
+      responses:
+        '201':
+          description: Created application, or original resource for a repeated key
+          headers:
+            Location:
+              schema: { type: string, format: uri-reference }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApplicationDetails' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/service-applications/{applicationId}:
+    get:
+      summary: Read one of the signed-in person's demo applications
+      parameters:
+        - $ref: '#/components/parameters/ApplicationId'
+      responses:
+        '200':
+          description: Application details and event history
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApplicationDetails' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/service-applications/{applicationId}/withdraw:
+    post:
+      summary: Withdraw one of the signed-in person's demo applications
+      parameters:
+        - $ref: '#/components/parameters/ApplicationId'
+      responses:
+        '204': { description: Withdrawal recorded, or already recorded }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+components:
+  securitySchemes:
+    bearerToken:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    ApplicationId:
+      name: applicationId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+  responses:
+    Unauthorized:
+      description: Missing, expired, or invalid access token
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Forbidden:
+      description: Access token lacks the required API scope
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    BadRequest:
+      description: Invalid or incomplete request
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    NotFound:
+      description: Resource is unavailable to this account
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+  schemas:
+    Problem:
+      type: object
+      required: [type, title, status, detail, instance, code]
+      properties:
+        type: { type: string, format: uri }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        instance: { type: string, format: uri-reference }
+        code: { type: string }
+        correlationId: { type: string, format: uuid }
+        invalidParams:
+          type: array
+          items:
+            type: object
+            required: [name, reason]
+            properties:
+              name: { type: string }
+              reason: { type: string }
+    CreateApplicationRequest:
+      type: object
+      required: [programId, demoAcknowledged]
+      properties:
+        programId: { type: string, format: uuid }
+        demoAcknowledged: { type: boolean, const: true }
+    Application:
+      type: object
+      required: [id, programName, status, submittedAt, eligibilityOutcome, rulesetVersion]
+      properties:
+        id: { type: string, format: uuid }
+        programName: { type: string }
+        status: { type: string, enum: [SUBMITTED, NEEDS_INFORMATION, APPROVED, DECLINED, WITHDRAWN] }
+        submittedAt: { type: string, format: date-time }
+        eligibilityOutcome: { type: string, enum: [ELIGIBLE, NOT_ELIGIBLE, NOT_EVALUATED] }
+        rulesetVersion: { type: integer }
+    ApplicationPage:
+      type: object
+      required: [items, page, size, totalItems, totalPages, hasNext, hasPrevious]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/Application' }
+        page: { type: integer, description: Zero-based page number. }
+        size: { type: integer, description: Maximum number of records requested for this page. }
+        totalItems: { type: integer, format: int64 }
+        totalPages: { type: integer }
+        hasNext: { type: boolean }
+        hasPrevious: { type: boolean }
+    ActivityEvent:
+      type: object
+      required: [description, occurredAt]
+      properties:
+        description: { type: string }
+        occurredAt: { type: string, format: date-time }
+    ActivityPage:
+      type: object
+      required: [items, page, size, totalItems, totalPages, hasNext, hasPrevious]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/ActivityEvent' }
+        page: { type: integer, description: Zero-based page number. }
+        size: { type: integer }
+        totalItems: { type: integer, format: int64 }
+        totalPages: { type: integer }
+        hasNext: { type: boolean }
+        hasPrevious: { type: boolean }
+    PersonalDataExport:
+      type: object
+      required: [formatVersion, generatedAt, notice, account, profile, applications, activity]
+      properties:
+        formatVersion: { type: string, example: '1.0' }
+        generatedAt: { type: string, format: date-time }
+        notice: { type: string }
+        account:
+          type: object
+          required: [accountId, createdAt]
+          properties:
+            accountId: { type: string, format: uuid }
+            createdAt: { type: string, format: date-time }
+        profile:
+          type: object
+          required: [displayName, stateOrTerritory, birthDate, demoPhone, district, preferredLanguage, casteCategory, religion, annualHouseholdIncome, gender, ageYears, updatedAt]
+          properties:
+            displayName: { type: string }
+            stateOrTerritory: { type: string }
+            birthDate: { type: string, format: date }
+            demoPhone: { type: string, maxLength: 4 }
+            district: { type: string, maxLength: 80 }
+            preferredLanguage: { type: string, maxLength: 40 }
+            casteCategory: { type: string, enum: [GENERAL, OBC, SC, ST, OTHER] }
+            religion: { type: string, enum: [HINDU, MUSLIM, CHRISTIAN, SIKH, BUDDHIST, JAIN, OTHER] }
+            annualHouseholdIncome: { type: integer, minimum: 0, maximum: 1000000000, description: Self-entered sample amount in rupees; not verified. }
+            gender: { type: [string, 'null'], enum: [MALE, FEMALE, TRANSGENDER, 'null'] }
+            ageYears: { type: [integer, 'null'], minimum: 0, description: Calculated from date of birth using India local date. }
+            updatedAt: { type: string, format: date-time }
+        applications:
+          type: array
+          items:
+            type: object
+            required: [applicationId, programName, status, submittedAt, fictionalOutcome, rulesetVersion]
+            properties:
+              applicationId: { type: string, format: uuid }
+              programName: { type: string }
+              status: { type: string, enum: [SUBMITTED, NEEDS_INFORMATION, APPROVED, DECLINED, WITHDRAWN] }
+              submittedAt: { type: string, format: date-time }
+              fictionalOutcome: { type: string, enum: [ELIGIBLE, NOT_ELIGIBLE, NOT_EVALUATED] }
+              rulesetVersion: { type: integer }
+        activity:
+          type: array
+          items: { $ref: '#/components/schemas/ActivityEvent' }
+    ApplicationDetails:
+      allOf:
+        - $ref: '#/components/schemas/Application'
+        - type: object
+          required: [history, canWithdraw]
+          properties:
+            history:
+              type: array
+              items:
+                type: object
+                required: [description, occurredAt]
+                properties:
+                  description: { type: string }
+                  occurredAt: { type: string, format: date-time }
+            canWithdraw: { type: boolean }

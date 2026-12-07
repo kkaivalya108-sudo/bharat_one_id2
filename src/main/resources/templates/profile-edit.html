@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f5f0"><title>Edit OneID profile · Bharat OneID</title>
+    <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<div th:replace="~{fragments/layout :: header}"></div>
+<main class="page page--wide">
+    <section class="page-intro profile-intro">
+        <p class="eyebrow">Profile settings</p><h1>Update your OneID details</h1>
+        <p class="lead">Manage the profile fields and generated sample images connected to your local OneID.</p>
+    </section>
+    <p class="success" th:if="${saved}" role="status">Your profile has been saved.</p>
+    <div class="profile-layout">
+        <form class="panel profile-form" method="post" th:action="@{/profile/edit}">
+            <section class="profile-section">
+                <div class="profile-section-heading"><span class="section-number">01</span><div><h2>Basic details</h2><p>Information used to show your profile.</p></div></div>
+                <div class="profile-fields">
+                    <label class="field field--grow" for="displayName">Display name <span class="required-mark">Required</span>
+                        <input id="displayName" name="displayName" type="text" maxlength="80" autocomplete="off" required th:value="${profile.displayName}" data-preview-name>
+                    </label>
+                    <label class="field" for="birthDate">Date of birth <span class="required-mark">Required</span>
+                        <input id="birthDate" name="birthDate" type="date" th:value="${profile.birthDate}" autocomplete="off" required>
+                        <small data-calculated-age th:text="${ageYears == null ? 'Your age is calculated from this date.' : 'Calculated age: ' + ageYears + ' years'}">Your age is calculated from this date.</small>
+                    </label>
+                    <label class="field" for="gender">Gender <span class="required-mark">Required</span>
+                        <select id="gender" name="gender" required><option value="">Choose a gender</option><option value="MALE" th:selected="${profile.gender == 'MALE'}">Male</option><option value="FEMALE" th:selected="${profile.gender == 'FEMALE'}">Female</option><option value="TRANSGENDER" th:selected="${profile.gender == 'TRANSGENDER'}">Transgender</option></select>
+                    </label>
+                    <label class="field" for="demoPhone">Contact sample fragment <span class="optional-mark">Optional · 0–4 digits</span>
+                        <input id="demoPhone" name="demoPhone" type="tel" inputmode="numeric" pattern="[0-9]{0,4}" maxlength="4" autocomplete="off" placeholder="Up to 4 digits" th:value="${profile.demoPhone}">
+                        <small>This is only a short form-design example, not a complete phone number.</small>
+                    </label>
+                    <label class="field" for="stateOrTerritory">State or union territory <span class="required-mark">Required</span>
+                        <select id="stateOrTerritory" name="stateOrTerritory" data-preview-state required><option value="">Choose a state or union territory</option><option th:each="state : ${states}" th:value="${state}" th:text="${state}" th:selected="${profile.stateOrTerritory == state}">Maharashtra</option></select>
+                    </label>
+                    <label class="field" for="district">District <span class="required-mark">Required</span>
+                        <input id="district" name="district" type="text" maxlength="80" autocomplete="off" th:value="${profile.district}" required>
+                    </label>
+                    <label class="field" for="preferredLanguage">Mother tongue language <span class="required-mark">Required</span>
+                        <select id="preferredLanguage" name="preferredLanguage" required>
+                            <option value="">Choose your mother tongue</option><option th:each="language : ${languages}" th:value="${language}" th:text="${language}" th:selected="${profile.preferredLanguage == language}">English</option>
+                        </select>
+                    </label>
+                </div>
+            </section>
+            <section class="profile-section">
+                <div class="profile-section-heading"><span class="section-number">02</span><div><h2>Profile categories</h2><p>Choose a value for each field so the demo can compare it with programme requirements.</p></div></div>
+                <div class="profile-fields">
+                    <label class="field" for="casteCategory">Caste category <span class="required-mark">Required</span>
+                        <select id="casteCategory" name="casteCategory" required><option value="">Choose a category</option><option value="GENERAL" th:selected="${profile.casteCategory == 'GENERAL'}">Open / General</option><option value="OBC" th:selected="${profile.casteCategory == 'OBC'}">OBC</option><option value="SC" th:selected="${profile.casteCategory == 'SC'}">SC</option><option value="ST" th:selected="${profile.casteCategory == 'ST'}">ST</option><option value="OTHER" th:selected="${profile.casteCategory == 'OTHER'}">Other</option></select>
+                    </label>
+                    <label class="field" for="religion">Religion <span class="required-mark">Required</span>
+                        <select id="religion" name="religion" required><option value="">Choose a religion</option><option value="HINDU" th:selected="${profile.religion == 'HINDU'}">Hindu</option><option value="MUSLIM" th:selected="${profile.religion == 'MUSLIM'}">Muslim</option><option value="CHRISTIAN" th:selected="${profile.religion == 'CHRISTIAN'}">Christian</option><option value="SIKH" th:selected="${profile.religion == 'SIKH'}">Sikh</option><option value="BUDDHIST" th:selected="${profile.religion == 'BUDDHIST'}">Buddhist</option><option value="JAIN" th:selected="${profile.religion == 'JAIN'}">Jain</option><option value="OTHER" th:selected="${profile.religion == 'OTHER'}">Other</option></select>
+                    </label>
+                </div>
+            </section>
+            <section class="profile-section">
+                <div class="profile-section-heading"><span class="section-number">03</span><div><h2>Income details</h2><p>Use a sample amount that can be compared with programme criteria.</p></div></div>
+                <div class="profile-fields">
+                    <label class="field" for="annualHouseholdIncome">Annual household income sample (₹) <span class="required-mark">Required</span>
+                        <input id="annualHouseholdIncome" name="annualHouseholdIncome" type="number" min="0" max="1000000000" step="1" th:value="${profile.annualHouseholdIncome}" placeholder="e.g. 240000" required>
+                    </label>
+                </div>
+                <p class="field-help">Add a generated income certificate image in the document section below if a programme asks for one.</p>
+            </section>
+            <section class="profile-section">
+                <div class="profile-section-heading"><span class="section-number">04</span><div><h2>Eligibility matching</h2><p>Programme suggestions compare your selected state, category and annual household income. Your date of birth is used separately for age-based next steps.</p></div></div>
+            </section>
+            <div class="profile-save-row"><p class="muted">All marked fields are needed to save your profile.</p><button type="submit">Save profile</button></div>
+        </form>
+        <aside class="profile-side">
+            <section class="oneid-card" aria-label="OneID card preview">
+                <div class="oneid-card-top"><span class="card-brand"><span class="brand-mark" aria-hidden="true">B</span>Bharat OneID</span><span class="card-chip" aria-hidden="true">ID</span></div>
+                <div class="card-avatar" aria-hidden="true" th:text="${#strings.substring(profile.displayName, 0, 1)}">D</div>
+                <p class="card-label">DISPLAY NAME</p><h2 class="card-name" data-card-name th:text="${profile.displayName}">Demo Citizen</h2>
+                <p class="card-label">ONEID REFERENCE</p><code class="card-reference" th:text="${profile.oneIdNumber()}">BOI-REFERENCE</code>
+                <div class="card-bottom"><span data-card-state th:text="${#strings.isEmpty(profile.stateOrTerritory) ? 'India' : profile.stateOrTerritory}">India</span><span>Profile preview</span></div>
+            </section>
+            <p class="card-caption">This preview is a local account reference, not an official identity card or proof of identity.</p>
+            <section class="security-preview"><span class="security-symbol" aria-hidden="true">⌁</span><div><strong>Temporary hardware check</strong><p>A fingerprint match or RFID tap opens this editor for 15 minutes in the learning demo. The RC522 accepts card taps without verifying a unique card, and browser sensor messages can be imitated. Do not use this as real account security. <a href="/profile/hardware">Open hardware setup</a>.</p></div></section>
+            <a class="button-secondary profile-account-link" href="/profile">Back to OneID overview →</a>
+        </aside>
+    </div>
+    <section class="panel profile-documents" id="documents">
+        <div class="profile-section-heading"><span class="section-number">05</span><div><h2>Sample document images</h2><p>Add generated identity cards and certificates to your OneID.</p></div></div>
+        <form class="document-upload" method="post" th:action="@{/profile/documents}" enctype="multipart/form-data">
+            <label class="field" for="documentCategory">Document type
+                <select id="documentCategory" name="category" required><option value="IDENTITY_CARD">Identity card</option><option value="TAX_CARD">Tax card</option><option value="CASTE_CERTIFICATE">Caste certificate</option><option value="INCOME_CERTIFICATE">Income certificate</option><option value="OTHER">Other document</option></select>
+            </label>
+            <label class="field" for="documentName">Image label <span class="optional-mark">Optional</span><input id="documentName" name="displayName" type="text" maxlength="100" placeholder="e.g. Community certificate sample"></label>
+            <label class="field" for="documentImage">Choose a PNG or JPEG image
+                <input id="documentImage" name="image" type="file" accept="image/png,image/jpeg" required>
+                <small>Up to 5 MB. Generated sample images only.</small>
+            </label>
+            <button type="submit">Add sample image</button>
+        </form>
+        <div class="document-grid" th:if="${!documents.isEmpty()}">
+            <article class="document-tile" th:each="document : ${documents}">
+                <img th:src="@{/profile/documents/{id}/image(id=${document.id})}" th:alt="${document.displayName}" loading="lazy">
+                <div><strong th:text="${document.displayName}">Sample card</strong><span th:text="${#strings.replace(document.category, '_', ' ')}">Identity card</span></div>
+                <a class="button-secondary" th:href="@{/profile/documents/{id}/image(id=${document.id})}" target="_blank" rel="noopener">View image</a>
+                <form method="post" th:action="@{/profile/documents/{id}/delete(id=${document.id})}"><button class="button-secondary" type="submit">Remove</button></form>
+            </article>
+        </div>
+        <p class="empty-state" th:if="${documents.isEmpty()}">No sample images added yet.</p>
+    </section>
+    <p class="profile-updated muted">Last saved <time th:datetime="${profile.updatedAt}" th:text="${@utcTime.format(profile.updatedAt)}">Date</time>. Your personal profile details are not shown to staff.</p>
+    <a class="back-link" href="/profile">← Back to OneID overview</a>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+<script>
+(() => {
+  const birthDate = document.querySelector('#birthDate');
+  const ageHint = document.querySelector('[data-calculated-age]');
+  const updateAge = () => {
+    if (!birthDate?.value || !ageHint) return;
+    const [year, month, day] = birthDate.value.split('-').map(Number);
+    const today = new Date();
+    let age = today.getFullYear() - year;
+    if (today.getMonth() + 1 < month || (today.getMonth() + 1 === month && today.getDate() < day)) age--;
+    ageHint.textContent = age >= 0 ? `Calculated age: ${age} years` : 'Enter a date that is not in the future.';
+  };
+  birthDate?.addEventListener('change', updateAge);
+  const name = document.querySelector('[data-preview-name]');
+  const state = document.querySelector('[data-preview-state]');
+  const cardName = document.querySelector('[data-card-name]');
+  const cardState = document.querySelector('[data-card-state]');
+  const avatar = document.querySelector('.card-avatar');
+  name?.addEventListener('input', () => { const value = name.value.trim() || 'Your name'; cardName.textContent = value; avatar.textContent = value.slice(0, 1).toUpperCase(); });
+  state?.addEventListener('input', () => { cardState.textContent = state.value.trim() || 'India'; });
+  document.querySelector('#demoPhone')?.addEventListener('input', (event) => { event.target.value = event.target.value.replace(/[^0-9]/g, '').slice(0, 4); });
+})();
+</script>
+</body>
+</html>

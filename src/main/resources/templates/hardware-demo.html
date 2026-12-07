@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f4f7f5">
+    <meta name="_csrf" th:content="${_csrf.token}"><meta name="_csrf_header" th:content="${_csrf.headerName}">
+    <title>Set up demo hardware · Bharat OneID</title>
+    <link rel="stylesheet" href="/css/site.css">
+</head>
+<body th:attr="data-signup-challenge=${hardwareChallenge},data-fingerprint-slot=${fingerprintSlot},data-fingerprint-ready=${fingerprintReady},data-card-ready=${cardReady},data-hardware-mode='demo'">
+<div th:replace="~{fragments/layout :: header}"></div>
+<main class="page page--wide hardware-page">
+    <section class="page-intro">
+        <p class="eyebrow">Before signup · Step 1 of 2</p>
+        <h1>Set up your demo card and fingerprint</h1>
+        <p class="lead">First register your RC522 card, then enroll your fingerprint. After both steps are saved here, continue to signup. You will not enroll them again during signup.</p>
+    </section>
+    <aside class="notice"><strong>Learning demo.</strong> Keep Arduino Serial Monitor closed while the browser is connected; both cannot read the ESP32 USB port at the same time. The card number appears below when the website receives it. The app stores only a SHA-256 digest; the fingerprint template stays in the sensor, and the app stores its slot number.</aside>
+    <section class="account-box hardware-connect-box" aria-labelledby="connect-heading">
+        <div class="section-heading"><div><p class="eyebrow">Connect</p><h2 id="connect-heading">Connect the ESP32</h2></div><span class="hardware-connection-state" data-signup-connection>Not connected</span></div>
+        <p>Use a USB data cable and a supported desktop version of Chrome or Edge. Close Arduino Serial Monitor first, then approve the selected serial port.</p>
+        <div class="page-actions hardware-actions"><button class="button" type="button" data-signup-connect>Connect ESP32</button><button class="button-secondary" type="button" data-signup-disconnect disabled>Disconnect</button></div>
+        <p class="field-help" data-signup-message role="status" aria-live="polite">Connect first. Then follow the two steps below.</p>
+    </section>
+    <section class="account-box" aria-labelledby="card-heading">
+        <div class="section-heading"><div><p class="eyebrow">Step 1 · RFID</p><h2 id="card-heading">Register your card</h2></div><span class="hardware-connection-state" data-card-status>Card: not stored yet.</span></div>
+        <p>Press the button, wait for the ready message, then tap the card once on the RC522 reader.</p>
+        <button class="button-secondary" type="button" data-signup-store-card disabled>Enroll RFID card</button>
+        <p data-card-uid class="field-help" aria-live="polite" th:text="${cardReady} ? 'The card digest is already saved for this signup session. Its original number is not retained after the page closes.' : 'Card number: waiting for a scan.'">Card number: waiting for a scan.</p>
+    </section>
+    <section class="account-box" aria-labelledby="finger-heading">
+        <div class="section-heading"><div><p class="eyebrow">Step 2 · Fingerprint</p><h2 id="finger-heading">Enroll your fingerprint</h2></div><span class="hardware-connection-state" data-fingerprint-status>Fingerprint: waiting for enrollment.</span></div>
+        <p>After the card is stored, press the button. Place the same finger twice, lifting it between scans. The template is saved inside the fingerprint sensor in the slot assigned after the card scan<span th:if="${fingerprintSlot > 0}"> (<strong th:text="${fingerprintSlot}">1</strong>)</span>.</p>
+        <button class="button-secondary" type="button" data-signup-enroll disabled>Enroll fingerprint</button>
+    </section>
+    <section class="account-box hardware-events-box" aria-labelledby="events-heading">
+        <div class="section-heading"><div><p class="eyebrow">Live device response</p><h2 id="events-heading">Scan messages</h2></div></div>
+        <ul class="hardware-event-list" data-signup-events aria-live="polite" aria-relevant="additions"><li class="hardware-event-empty">No messages received yet.</li></ul>
+    </section>
+    <div class="page-actions"><a class="button-secondary" href="/">Cancel</a><a class="button" data-hardware-continue th:if="${hardwareReady}" href="/signup">Continue to signup</a><a class="button" data-hardware-continue th:unless="${hardwareReady}" href="/signup" hidden>Continue to signup</a></div>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+<script src="/js/signup-hardware.js?v=20261207-serial-fix1" defer></script>
+</body>
+</html>

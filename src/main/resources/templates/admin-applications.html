@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f5f0"><title>Review queue · Bharat OneID</title>
+    <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<div th:replace="~{fragments/layout :: header}"></div>
+<main class="page page--wide">
+    <section class="page-intro"><p class="eyebrow">Staff workspace</p><h1>Demo application queue</h1><p class="lead">Review fictional program submissions. Applicant identity and contact data are intentionally excluded.</p></section>
+    <aside class="notice"><strong>Sample records only.</strong> Decisions here do not approve or deny any real service.</aside>
+    <form class="filter-form" method="get" action="/admin/applications">
+        <label class="field" for="status">Status
+            <select id="status" name="status">
+                <option value="ALL" th:selected="${status == 'ALL'}">All statuses</option>
+                <option value="SUBMITTED" th:selected="${status == 'SUBMITTED'}">Submitted</option>
+                <option value="NEEDS_INFORMATION" th:selected="${status == 'NEEDS_INFORMATION'}">Needs information</option>
+                <option value="APPROVED" th:selected="${status == 'APPROVED'}">Approved</option>
+                <option value="DECLINED" th:selected="${status == 'DECLINED'}">Declined</option>
+                <option value="WITHDRAWN" th:selected="${status == 'WITHDRAWN'}">Withdrawn</option>
+            </select>
+        </label><button type="submit">Filter</button>
+    </form>
+    <div class="table-wrap" th:if="${!applications.isEmpty()}">
+        <table class="data-table"><thead><tr><th>Program</th><th>Status</th><th>Demo result</th><th>Rules</th><th>Submitted</th><th></th></tr></thead>
+            <tbody><tr th:each="queuedApplication : ${applications}">
+                <td th:text="${queuedApplication.programName}">Sample program</td>
+                <td><span class="status-tag" th:text="${queuedApplication.status}">SUBMITTED</span></td>
+                <td th:text="${queuedApplication.eligibilityOutcome}">NOT_EVALUATED</td>
+                <td th:text="${queuedApplication.rulesetVersion}">1</td>
+                <td><time th:datetime="${queuedApplication.submittedAt}" th:text="${@utcTime.format(queuedApplication.submittedAt)}">Date</time></td>
+                <td><a th:href="@{/admin/applications/{id}(id=${queuedApplication.id})}">Review</a></td>
+            </tr></tbody>
+        </table>
+    </div>
+    <p class="empty-state" th:if="${applications.isEmpty()}">No demo applications match this status.</p>
+    <a class="back-link" href="/admin">← Back to administration</a>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

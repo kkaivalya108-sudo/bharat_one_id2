@@ -1,0 +1,81 @@
+spring:
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+  application:
+    name: bharat-oneid
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/oneid}
+    username: ${SPRING_DATASOURCE_USERNAME:oneid_app}
+    password: ${SPRING_DATASOURCE_PASSWORD:local-app-change-me}
+  flyway:
+    url: ${SPRING_FLYWAY_URL:${spring.datasource.url}}
+    user: ${SPRING_FLYWAY_USER:oneid_migrator}
+    password: ${SPRING_FLYWAY_PASSWORD:local-migrator-change-me}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  jackson:
+    time-zone: UTC
+logging:
+  pattern:
+    # Correlates an application log line with the X-Correlation-ID response header.
+    console: "%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} %-5level [${spring.application.name}] [requestId=%X{correlationId:-none}] %logger{36} - %msg%n"
+server:
+  port: ${SERVER_PORT:8080}
+  shutdown: graceful
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+info:
+  app:
+    name: Bharat OneID
+    version: 1.0.0
+    scope: local-learning-demo
+oneid:
+  keycloak:
+    admin-base-url: ${ONEID_KEYCLOAK_ADMIN_BASE_URL:http://localhost:8081}
+    admin-username: ${KEYCLOAK_ADMIN_USERNAME:oneid-admin}
+    admin-password: ${KEYCLOAK_ADMIN_PASSWORD:local-keycloak-admin-change-me}
+  telegram:
+    enabled: ${TELEGRAM_APPOINTMENTS_ENABLED:false}
+    bot-token: ${TELEGRAM_BOT_TOKEN:}
+resilience4j:
+  circuitbreaker:
+    instances:
+      demoVerification:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 5
+        minimum-number-of-calls: 3
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 15s
+        permitted-number-of-calls-in-half-open-state: 2
+        register-health-indicator: false
+  retry:
+    instances:
+      demoVerification:
+        max-attempts: 3
+        wait-duration: 200ms
+        enable-exponential-backoff: true
+        exponential-backoff-multiplier: 2
+        retry-exceptions:
+          - in.bharatoneid.provider.domain.SimulatedProviderUnavailableException
+          - java.util.concurrent.TimeoutException
+  timelimiter:
+    instances:
+      demoVerification:
+        timeout-duration: 1s
+        cancel-running-future: true

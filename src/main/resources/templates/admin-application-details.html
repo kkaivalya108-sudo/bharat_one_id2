@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f5f0"><title>Review demo application · Bharat OneID</title>
+    <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<div th:replace="~{fragments/layout :: header}"></div>
+<main class="page page--narrow">
+    <article class="panel">
+        <p class="eyebrow">Demo application review</p><h1 th:text="${details.application.programName}">Sample program</h1>
+        <p><span class="status-tag" th:text="${details.application.status}">SUBMITTED</span></p>
+        <p class="success" th:if="${reviewed}">The demo review decision was recorded in the application history.</p>
+        <aside class="notice"><strong>Fictional record.</strong> This review flow demonstrates staff workflow only. Do not use it to decide a real person's benefits.</aside>
+        <dl class="record-meta">
+            <div><dt>Demo result</dt><dd th:text="${details.application.eligibilityOutcome}">NOT_EVALUATED</dd></div>
+            <div><dt>Ruleset version</dt><dd th:text="${details.application.rulesetVersion}">1</dd></div>
+            <div><dt>Submitted</dt><dd><time th:datetime="${details.application.submittedAt}" th:text="${@utcTime.format(details.application.submittedAt)}">Date</time></dd></div>
+            <div><dt>Reference</dt><dd><code th:text="${details.application.id}">reference</code></dd></div>
+        </dl>
+        <section th:if="${details.canReview}" class="review-actions">
+            <h2>Record a demo decision</h2>
+            <p>Choose one action. The project records the decision and staff account in its protected activity history. No free-text notes or applicant documents are collected.</p>
+            <form method="post" th:action="@{/admin/applications/{id}/review(id=${details.application.id})}">
+                <div class="button-row">
+                    <button type="submit" name="decision" value="REQUEST_INFORMATION">Request more information</button>
+                    <button class="button-secondary" type="submit" name="decision" value="APPROVE">Mark approved</button>
+                    <button class="button-danger" type="submit" name="decision" value="DECLINE">Mark declined</button>
+                </div>
+            </form>
+        </section>
+        <h2>Review history</h2>
+        <ol class="history"><li th:each="event : ${details.history}"><strong th:text="${event.description}">Application submitted</strong><time th:datetime="${event.occurredAt}" th:text="${@utcTime.format(event.occurredAt)}">Date</time></li></ol>
+        <p class="muted" th:unless="${details.canReview}">This demo record is closed and cannot be reviewed again.</p>
+        <a class="back-link" href="/admin/applications">← Back to review queue</a>
+    </article>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

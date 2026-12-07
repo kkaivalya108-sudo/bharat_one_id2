@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f5f0">
+    <title>Provider reliability · Bharat OneID</title>
+    <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<div th:replace="~{fragments/layout :: header}"></div>
+<main class="page page--wide">
+    <section class="panel">
+        <p class="eyebrow">Engineering demo · simulation only</p>
+        <h1>When a provider is slow or unavailable</h1>
+        <p class="lead">Try three simulated responses. Bharat OneID uses Resilience4j to limit waiting and retries. If the simulated service cannot answer, the safe result stays <strong>Pending verification</strong>.</p>
+        <aside class="notice"><strong>No identity check happens here.</strong> This demo sends only your internal account reference to an in-app simulator. It does not contact an outside provider or save a verification result.</aside>
+
+        <div class="account-box">
+            <h2>Choose a simulated response</h2>
+            <div class="button-row">
+                <form th:action="@{/provider-demo}" method="post">
+                    <input type="hidden" name="scenario" value="RESPONDS">
+                    <button class="button" type="submit">Provider responds</button>
+                </form>
+                <form th:action="@{/provider-demo}" method="post">
+                    <input type="hidden" name="scenario" value="UNAVAILABLE">
+                    <button class="button-secondary" type="submit">Provider unavailable</button>
+                </form>
+                <form th:action="@{/provider-demo}" method="post">
+                    <input type="hidden" name="scenario" value="SLOW">
+                    <button class="button-secondary" type="submit">Provider is slow</button>
+                </form>
+            </div>
+        </div>
+
+        <section class="account-box" aria-live="polite" th:if="${result != null}">
+            <p class="eyebrow" th:text="${'Scenario: ' + scenario.name().toLowerCase()}">Scenario</p>
+            <h2 th:text="${result.status().name().replace('_', ' ')}">PENDING VERIFICATION</h2>
+            <p th:text="${result.explanation()}">Explanation</p>
+        </section>
+        <a class="program-link" href="/">← Back to your account</a>
+    </section>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

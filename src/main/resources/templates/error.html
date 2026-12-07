@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f5f0">
+    <title th:text="${notFound} ? 'Page not found · Bharat OneID' : 'Something went wrong · Bharat OneID'">Something went wrong · Bharat OneID</title>
+    <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<div th:replace="~{fragments/layout :: header}"></div>
+<main class="page page--narrow">
+    <section class="panel home-panel" role="alert">
+        <p class="eyebrow" th:text="${status}">500</p>
+        <h1 th:if="${notFound}">We couldn’t find that page.</h1>
+        <h1 th:unless="${notFound}">We couldn’t finish that request.</h1>
+        <p class="lead" th:if="${notFound}">The address may be incorrect, or the page may have moved.</p>
+        <p class="lead" th:unless="${notFound}">Something unexpected happened. Please try again in a moment.</p>
+        <div class="account-box">
+            <p class="account-label">Reference ID for support</p>
+            <code th:if="${requestId != null}" th:text="${requestId}">request-id</code>
+            <span class="muted" th:unless="${requestId != null}">Not available for this request</span>
+            <p class="account-label">This ID helps find the matching app log. It is not your password or account ID.</p>
+        </div>
+        <div class="button-row">
+            <a class="button" href="/">Go to home</a>
+            <a class="button-secondary" href="/programs">Browse demo programs</a>
+        </div>
+    </section>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

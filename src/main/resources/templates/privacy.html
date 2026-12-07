@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f5f0"><title>Privacy and data readiness · Bharat OneID</title>
+    <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<div th:replace="~{fragments/layout :: header}"></div>
+<main class="page page--narrow">
+    <section class="page-intro">
+        <p class="eyebrow">Privacy and data use</p>
+        <h1>This demo is not ready for real personal data</h1>
+        <p class="lead">Bharat OneID is a local student project. This page explains what the demo saves today and what must be completed before real people could trust it with personal details.</p>
+    </section>
+
+    <aside class="notice"><strong>Use invented details and generated sample images only.</strong> Do not upload real identity or certificate documents or enter real personal information.</aside>
+
+    <section class="panel">
+        <h2>What this demo saves</h2>
+        <ul>
+            <li>A random internal account number and a reference to the local sign-in provider. Bharat OneID's app database does not store your password or email; the separate local Keycloak sign-in service manages the demo login.</li>
+            <li>Your profile details, optional contact and location fields, optional profile categories, annual household income, and two programme practice answers.</li>
+            <li>Up to ten generated PNG/JPEG sample images (maximum 5 MB each) for identity, tax, caste, income, or other document categories. Images are stored in PostgreSQL and served only to the signed-in account that uploaded them.</li>
+            <li>Practice program application outcomes and a short activity history for your local demo account.</li>
+        </ul>
+        <p class="muted">The sign-in provider is Keycloak in this local setup. Application records are practice records; no government service receives them.</p>
+    </section>
+
+    <section class="panel">
+        <h2>What you can do today</h2>
+        <ul>
+            <li>View OneID at <a href="/profile">OneID profile</a>, or edit its details and manage sample documents at <a href="/profile/edit">Edit profile</a>.</li>
+            <li>Download a copy of the demo account data from the <a href="/account">Account</a> page.</li>
+            <li>Use the app locally and delete the development database if you want to clear all demo records.</li>
+        </ul>
+        <p><strong>Not available yet:</strong> deleting one profile/account through the website, a full rights or complaint process, a production retention schedule, or a real-person privacy contact. The append-only history is not a full erasure design.</p>
+    </section>
+
+    <section class="panel">
+        <h2>Profile preview and physical access</h2>
+        <p>The OneID card shown on the home page and profile is a local account reference. It is not a government identity card. Profile editing and document access require a signed-in web account. The local hardware demo can additionally compare an RFID card digest or fingerprint sensor slot with that account before editing. These checks can be imitated or copied and do not prove a person's identity.</p>
+    </section>
+
+    <section class="panel">
+        <h2>Why real profile fields are not active</h2>
+        <p>Real name, date of birth, contact details, address, and identity claims can identify a person. Aadhaar, PAN, caste, religion, documents, and biometric information need especially careful purpose, permission, access, retention, and security decisions.</p>
+        <p>Having a checkbox or a privacy page is not enough to make collection lawful. The project also needs an approved purpose and legal basis, a clear notice, secure storage, limited staff access, correction and erasure handling, retention and backup rules, complaint handling, incident response, and any approvals or agreements required for the data source.</p>
+        <p>The project maintainers have a detailed engineering checklist in <code>docs/real-data-readiness.md</code>. It is not a legal opinion or permission to collect information.</p>
+    </section>
+
+    <section class="panel">
+        <h2>Before a real launch</h2>
+        <ol>
+            <li>Have qualified Indian privacy counsel review the product purpose, data fields, users, providers, and current laws.</li>
+            <li>Get written approval and integration terms from each identity authority or data provider. Do not treat a card scan or a user's consent as authority to access a government database.</li>
+            <li>Complete the retention, deletion, security, access, grievance, and breach-response design and have it independently reviewed.</li>
+            <li>Replace this demo notice with a reviewed notice that names the responsible organization, purposes, data, recipients, retention, user choices, and a real grievance contact.</li>
+        </ol>
+    </section>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

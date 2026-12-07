@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f5f0">
+    <title>Practice record · Bharat OneID</title>
+    <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<div th:replace="~{fragments/layout :: header}"></div>
+<main class="page page--narrow">
+    <article class="panel">
+        <p class="eyebrow">Practice record</p>
+        <h1 th:text="${demoApplication.programName}">Demo program</h1>
+        <p><span class="status-tag" th:classappend="${demoApplication.status == 'WITHDRAWN' or demoApplication.status == 'DECLINED'} ? ' status-tag--withdrawn' : ''" th:text="${demoApplication.status}">SUBMITTED</span></p>
+        <p class="success" th:if="${submitted}"><strong>Practice record created.</strong> Your sample profile answers were evaluated for this demo and were not copied into the application record. You can review the record and its history below.</p>
+        <p class="success" th:if="${withdrawn}">This practice record is now marked as withdrawn. The original submission remains in its history.</p>
+        <aside class="notice"><strong>This is not an official application.</strong> The result and status below are for learning only.</aside>
+        <dl class="record-meta">
+            <div><dt>Fictional result</dt><dd th:text="${demoApplication.eligibilityOutcome}">NOT_EVALUATED</dd></div>
+            <div><dt>Rules version used</dt><dd th:text="${demoApplication.rulesetVersion}">1</dd></div>
+            <div><dt>Created</dt><dd><time th:datetime="${demoApplication.submittedAt}" th:text="${@utcTime.format(demoApplication.submittedAt)}">15 Oct 2026, 12:00 PM UTC</time></dd></div>
+            <div><dt>Reference</dt><dd><code th:text="${demoApplication.id}">application-id</code></dd></div>
+        </dl>
+        <h2>History</h2>
+        <ol class="history">
+            <li th:each="event : ${demoApplication.history}">
+                <strong th:text="${event.description}">Demo application submitted</strong>
+                <time th:datetime="${event.occurredAt}" th:text="${@utcTime.format(event.occurredAt)}">15 Oct 2026, 12:00 PM UTC</time>
+            </li>
+        </ol>
+        <div class="danger-zone" th:if="${demoApplication.canWithdraw}">
+            <section th:if="${demoApplication.status == 'NEEDS_INFORMATION'}">
+                <h2>Respond to the request</h2>
+                <p>This practice flow stores no document or personal answer. Use the button to show that you reviewed the request; staff can then review the demo record again.</p>
+                <form method="post" th:action="@{/applications/{id}/information-provided(id=${demoApplication.id})}">
+                    <button type="submit">Confirm information provided</button>
+                </form>
+            </section>
+            <p>If you withdraw this practice record, it will stay visible in your history with a withdrawn status.</p>
+            <form method="post" th:action="@{/applications/{id}/withdraw(id=${demoApplication.id})}"
+                  onsubmit="return confirm('Withdraw this practice record? It will remain in your history.');">
+                <input type="hidden" name="returnPage" th:value="${returnPage}">
+                <input type="hidden" name="returnStatus" th:value="${returnStatus}">
+                <input th:if="${returnProgramId != null}" type="hidden" name="returnProgramId" th:value="${returnProgramId}">
+                <button class="button-danger" type="submit">Withdraw practice record</button>
+            </form>
+        </div>
+        <a class="back-link" th:if="${returnProgramId != null}" th:href="@{/applications(page=${returnPage},status=${returnStatus},programId=${returnProgramId})}">← Back to my applications</a>
+        <a class="back-link" th:unless="${returnProgramId != null}" th:href="@{/applications(page=${returnPage},status=${returnStatus})}">← Back to my applications</a>
+    </article>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

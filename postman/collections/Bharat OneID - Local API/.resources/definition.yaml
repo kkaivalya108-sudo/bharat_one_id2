@@ -1,0 +1,29 @@
+$kind: collection
+description: Local learning collection for Bharat OneID. OAuth 2.0 Authorization Code with PKCE is configured once at collection level, so both requests use the same token. Use only the fictional demo-citizen account. Never share or commit a generated access token.
+variables:
+  - key: apiBaseUrl
+    value: http://localhost:8080
+    disabled: false
+  - key: keycloakBaseUrl
+    value: http://localhost:8081
+    disabled: false
+  - key: auth_secret_034z
+    secret: true
+    disabled: false
+auth:
+  - id: 52474e88-b7e5-4d40-99f8-cbaea6f8a2b3
+    type: oauth2
+    name: oauth2 auth
+    credentials:
+      clientId: "{{auth_secret_034z}}"
+      headerPrefix: Bearer
+      accessTokenUrl: http://localhost:8081/realms/bharat-oneid/protocol/openid-connect/token
+      authUrl: http://localhost:8081/realms/bharat-oneid/protocol/openid-connect/auth
+      tokenName: Bharat OneID local access token
+      addTokenTo: header
+      challengeAlgorithm: S256
+      clientSecret: ""
+      scope: openid oneid-api-audience
+      client_authentication: body
+      redirect_uri: https://oauth.pstmn.io/v1/callback
+      grant_type: authorization_code_with_pkce

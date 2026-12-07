@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f5f0"><title>My Bharat OneID · Bharat OneID</title>
+    <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<div th:replace="~{fragments/layout :: header}"></div>
+<main class="page page--wide">
+    <section class="page-intro profile-intro">
+        <p class="eyebrow">Bharat OneID</p><h1>Your OneID</h1>
+        <p class="lead">Your Bharat OneID reference and the sample cards and certificates connected to it.</p>
+    </section>
+    <div class="oneid-overview-grid">
+        <section class="oneid-card oneid-card--large" aria-label="Bharat OneID card">
+            <div class="oneid-card-top"><span class="card-brand"><span class="brand-mark" aria-hidden="true">B</span>Bharat OneID</span><span class="card-chip" aria-hidden="true">ID</span></div>
+            <div class="card-avatar" aria-hidden="true" th:text="${#strings.substring(profile.displayName, 0, 1)}">D</div>
+            <p class="card-label">DISPLAY NAME</p><h2 class="card-name" th:text="${profile.displayName}">Demo Citizen</h2>
+            <p class="card-label">ONEID REFERENCE</p><code class="card-reference" th:text="${profile.oneIdNumber()}">BOI-REFERENCE</code>
+            <div class="card-bottom"><span th:text="${#strings.isEmpty(profile.stateOrTerritory) ? 'India' : profile.stateOrTerritory}">India</span><span>Local account</span></div>
+        </section>
+        <section class="account-box oneid-summary" aria-labelledby="oneid-details-heading">
+            <div class="section-heading"><div><p class="eyebrow">Profile details</p><h2 id="oneid-details-heading">Your saved information</h2></div><a class="button-secondary" href="/profile/edit">Edit profile</a></div>
+            <dl class="oneid-detail-list">
+                <div><dt>Date of birth</dt><dd th:text="${profile.birthDate == null ? 'Not added' : profile.birthDate}">Not added</dd></div>
+                <div><dt>Age from date of birth</dt><dd th:text="${ageYears == null ? 'Add date of birth' : ageYears + ' years'}">Add date of birth</dd></div>
+                <div><dt>Gender</dt><dd th:text="${profile.gender == null ? 'Not added' : #strings.capitalize(#strings.toLowerCase(profile.gender))}">Not added</dd></div>
+                <div><dt>State / territory</dt><dd th:text="${#strings.isEmpty(profile.stateOrTerritory) ? 'Not added' : profile.stateOrTerritory}">Not added</dd></div>
+                <div><dt>District</dt><dd th:text="${#strings.isEmpty(profile.district) ? 'Not added' : profile.district}">Not added</dd></div>
+                <div><dt>Annual household income</dt><dd th:text="${profile.annualHouseholdIncome == null ? 'Not added' : '₹' + #numbers.formatInteger(profile.annualHouseholdIncome, 1, 'COMMA')}">Not added</dd></div>
+                <div><dt>Mother tongue language</dt><dd th:text="${#strings.isEmpty(profile.preferredLanguage) ? 'Not added' : profile.preferredLanguage}">Not added</dd></div>
+                <div><dt>Profile categories</dt><dd><span th:text="${profile.casteCategory == 'NOT_SET' ? 'Caste: not added' : (profile.casteCategory == 'GENERAL' ? 'Caste: Open / General' : 'Caste: ' + profile.casteCategory)}">Caste: not added</span><span> · </span><span th:text="${profile.religion == 'NOT_SET' ? 'Religion: not added' : 'Religion: ' + profile.religion}">Religion: not added</span></dd></div>
+            </dl>
+            <p class="profile-updated muted">Last updated <time th:datetime="${profile.updatedAt}" th:text="${@utcTime.format(profile.updatedAt)}">Date</time></p>
+        </section>
+    </div>
+    <section class="account-box" aria-labelledby="identity-next-steps-heading">
+        <div class="section-heading"><div><p class="eyebrow">Based on your age</p><h2 id="identity-next-steps-heading">Official identity next steps</h2></div></div>
+        <p class="field-help">Age is calculated from your date of birth. This is a guide only; the issuing authority checks all legal requirements.</p>
+        <div class="metric-grid">
+            <article class="metric-card">
+                <p class="account-label">Voter registration</p>
+                <strong th:text="${ageYears == null ? 'Add date of birth' : (ageYears >= 18 ? '18+ age threshold reached' : 'Under 18')}" class="next-step-status">Not checked</strong>
+                <p th:if="${ageYears != null and ageYears >= 18}">Age threshold reached. Citizenship, ordinary residence, qualifying date and other rules still apply.</p>
+                <p th:if="${ageYears != null and ageYears < 18}">You can check the Election Commission guidance about upcoming qualifying dates.</p>
+                <a href="https://voters.eci.gov.in/" target="_blank" rel="noopener noreferrer">Election Commission voter services ↗</a>
+            </article>
+            <article class="metric-card">
+                <p class="account-label">PAN application</p>
+                <strong th:text="${ageYears == null ? 'Add date of birth' : (ageYears >= 18 ? 'Adult application route' : 'Minor application route')}" class="next-step-status">Not checked</strong>
+                <p>A PAN may also be applied for a minor through a representative. Age 18 is not a PAN eligibility requirement.</p>
+                <a href="https://www.protean-tinpan.com/services/pan/" target="_blank" rel="noopener noreferrer">PAN application information ↗</a>
+            </article>
+            <article class="metric-card">
+                <p class="account-label">Driving licence</p>
+                <strong th:text="${ageYears == null ? 'Add date of birth' : (ageYears >= 18 ? '18+ age threshold reached' : 'Under 18')}" class="next-step-status">Not checked</strong>
+                <p th:if="${ageYears != null and ageYears >= 18}">You may apply for a learner's licence for a non-transport vehicle; a transport licence has a higher age threshold.</p>
+                <p th:if="${ageYears != null and ageYears < 18}">A limited learner's licence route exists from age 16 for some vehicles with guardian consent.</p>
+                <a href="https://sarathi.parivahan.gov.in/" target="_blank" rel="noopener noreferrer">Parivahan licence services ↗</a>
+            </article>
+        </div>
+    </section>
+    <section class="account-box oneid-documents-overview" id="documents">
+        <div class="section-heading"><div><p class="eyebrow">Document collection</p><h2>Cards and certificates</h2></div><a class="program-link" href="/profile/edit#documents">Manage images →</a></div>
+        <div class="document-grid" th:if="${!documents.isEmpty()}">
+            <article class="document-tile" th:each="document : ${documents}">
+                <img th:src="@{/profile/documents/{id}/image(id=${document.id})}" th:alt="${document.displayName}" loading="lazy">
+                <div><strong th:text="${document.displayName}">Sample card</strong><span th:text="${#strings.replace(document.category, '_', ' ')}">Identity card</span></div>
+                <a class="button-secondary" th:href="@{/profile/documents/{id}/image(id=${document.id})}" target="_blank" rel="noopener">View image</a>
+            </article>
+        </div>
+        <p class="empty-state" th:if="${documents.isEmpty()}">Your OneID does not have any sample card or certificate images yet. <a href="/profile/edit#documents">Add images</a>.</p>
+    </section>
+    <section class="account-box hardware-profile-card" aria-labelledby="hardware-profile-heading">
+        <p class="success-message" th:if="${hardwarePairingSaved}">Your demo card and fingerprint are now paired with this OneID.</p>
+        <div class="section-heading"><div><p class="eyebrow">Physical OneID demo</p><h2 id="hardware-profile-heading">RFID and fingerprint device</h2></div><span class="hardware-connection-state" th:text="${hardwarePaired ? 'Paired' : 'Not paired'}">Not paired</span></div>
+        <p>Connect the ESP32 by USB to pair a demo card and fingerprint with this OneID. After pairing, either can open the profile editor for 15 minutes in this learning demo. This is not secure account verification: RC522 card IDs can be copied.</p>
+        <a class="button-secondary" th:if="${!hardwarePaired}" href="/profile/hardware?purpose=pair">Pair card and fingerprint</a>
+        <a class="button-secondary" th:if="${hardwarePaired}" href="/profile/hardware?purpose=edit">Use paired hardware to edit</a>
+    </section>
+    <div class="page-actions"><a class="button-secondary" href="/programs">Explore programmes</a><a class="button-secondary" href="/applications">View progress timeline</a></div>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

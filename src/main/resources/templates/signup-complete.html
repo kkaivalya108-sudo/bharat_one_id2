@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Your OneID is ready · Bharat OneID</title><link rel="stylesheet" href="/css/site.css"></head>
+<body><div th:replace="~{fragments/layout :: header}"></div>
+<main class="page page--narrow"><section class="panel auth-panel">
+    <p class="eyebrow">Account created</p><h1>Your Bharat OneID is ready</h1>
+    <p class="lead">Save this number. You will use it with your password to sign in.</p>
+    <div class="generated-oneid"><span>Your Bharat OneID number</span><code th:text="${oneIdNumber}">BOI-REFERENCE</code></div>
+    <aside class="notice"><strong>Keep it safe.</strong> This local reference is not an official identity number or proof of identity.</aside>
+    <a class="button" href="/login">Continue to sign in <span aria-hidden="true">→</span></a>
+</section></main><div th:replace="~{fragments/layout :: footer}"></div></body></html>

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f5f0">
+    <title>Account activity · Bharat OneID</title>
+    <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<div th:replace="~{fragments/layout :: header}"></div>
+<main class="page page--narrow">
+    <section class="page-intro">
+        <p class="eyebrow">Your account</p>
+        <h1>Recent activity</h1>
+        <p class="lead">A private history of actions recorded for your local demo account.</p>
+    </section>
+    <aside class="notice"><strong>Local demo history.</strong> This list records account and practice actions. It does not show passwords, example answers, or personal documents.</aside>
+    <ol class="history" th:if="${!activityPage.items().isEmpty()}">
+        <li th:each="activity : ${activityPage.items()}">
+            <strong th:text="${activity.description()}">You signed in</strong>
+            <time th:datetime="${activity.occurredAt()}" th:text="${@utcTime.format(activity.occurredAt())}">15 Oct 2026, 12:00 PM UTC</time>
+        </li>
+    </ol>
+    <p class="empty-state" th:if="${activityPage.items().isEmpty()}">No activity has been recorded yet.</p>
+    <nav class="pagination" th:if="${activityPage.totalPages() > 1}" aria-label="Activity history pages">
+        <a th:if="${activityPage.hasPrevious()}" th:href="@{/activity(page=${activityPage.page() - 1})}">← Previous</a>
+        <span th:unless="${activityPage.hasPrevious()}">First page</span>
+        <span>Page <strong th:text="${activityPage.page() + 1}">1</strong> of <strong th:text="${activityPage.totalPages()}">1</strong> · <span th:text="${activityPage.totalItems()}">0</span> events</span>
+        <a th:if="${activityPage.hasNext()}" th:href="@{/activity(page=${activityPage.page() + 1})}">Next →</a>
+        <span th:unless="${activityPage.hasNext()}">Last page</span>
+    </nav>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

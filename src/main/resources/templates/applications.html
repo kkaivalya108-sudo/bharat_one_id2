@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f5f0">
+    <title>OneID progress timeline · Bharat OneID</title>
+    <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<div th:replace="~{fragments/layout :: header}"></div>
+<main class="page page--wide">
+    <section class="page-intro">
+        <p class="eyebrow">Your progress</p>
+        <h1>OneID timeline</h1>
+        <p class="lead">Follow profile setup, saved documents, and each programme application in one chronological view.</p>
+    </section>
+    <p class="success" th:if="${submitted}">Your application progress has been updated.</p>
+    <p class="catalog-hint"><span aria-hidden="true">ⓘ</span> This timeline shows profile and application progress. It leaves out routine sign-in and sign-out events.</p>
+    <section class="profile-progress-panel" aria-labelledby="profile-progress-title">
+        <div class="section-heading"><div><p class="eyebrow">OneID profile</p><h2 id="profile-progress-title">Profile setup</h2></div><a class="button-secondary" href="/profile/edit">Update profile</a></div>
+        <div class="profile-stage-list">
+            <div class="profile-stage profile-stage--done"><span class="stage-check">✓</span><span><strong>OneID account created</strong><small>Your reference is ready</small></span></div>
+            <div class="profile-stage" th:classappend="${timelineBirthDateAdded} ? ' profile-stage--done' : ''"><span class="stage-check" th:text="${timelineBirthDateAdded ? '✓' : '2'}">2</span><span><strong>Profile details</strong><small th:text="${timelineBirthDateAdded ? 'Date of birth added' : 'Date of birth is not added yet'}">Complete your details</small></span></div>
+            <div class="profile-stage" th:classappend="${timelineIncomeAdded} ? ' profile-stage--done' : ''"><span class="stage-check" th:text="${timelineIncomeAdded ? '✓' : '3'}">3</span><span><strong>Income details</strong><small th:text="${timelineIncomeAdded ? 'Sample annual income saved' : 'Add an amount for income checks'}">Add income details</small></span></div>
+            <div class="profile-stage" th:classappend="${timelineDocumentCount > 0} ? ' profile-stage--done' : ''"><span class="stage-check" th:text="${timelineDocumentCount > 0 ? '✓' : '4'}">4</span><span><strong>Sample documents</strong><small th:text="${timelineDocumentCount + ' image(s) added'}">Add cards or certificates</small></span></div>
+        </div>
+    </section>
+    <section class="progress-timeline-section" aria-labelledby="timeline-heading">
+        <div class="section-heading"><div><p class="eyebrow">Progress history</p><h2 id="timeline-heading">Your timeline</h2></div></div>
+        <ol class="progress-timeline" th:if="${!timeline.isEmpty()}">
+            <li th:each="item : ${timeline}"><span class="timeline-dot" aria-hidden="true"></span><time th:datetime="${item.occurredAt}" th:text="${@utcTime.format(item.occurredAt)}">Time</time><div><strong th:text="${item.title}">Timeline step</strong><p th:text="${item.description}">Progress description</p><a th:if="${#strings.startsWith(item.href, '/applications/')}" class="program-link" th:href="${item.href}">View application details →</a></div></li>
+        </ol>
+        <p class="empty-state" th:if="${timeline.isEmpty()}">Your OneID milestones will appear here as you complete profile setup and apply to programmes.</p>
+    </section>
+    <section class="application-records-section" aria-labelledby="application-records-heading">
+        <div class="section-heading"><div><p class="eyebrow">Programme requests</p><h2 id="application-records-heading">Applications</h2></div></div>
+    <form class="filter-form" method="get" action="/applications" aria-label="Filter practice records">
+        <label class="field" for="status">Status
+            <select id="status" name="status">
+                <option value="ALL" th:selected="${status == 'ALL'}">All statuses</option>
+                <option value="SUBMITTED" th:selected="${status == 'SUBMITTED'}">Submitted</option>
+                <option value="NEEDS_INFORMATION" th:selected="${status == 'NEEDS_INFORMATION'}">More information requested</option>
+                <option value="APPROVED" th:selected="${status == 'APPROVED'}">Approved (demo)</option>
+                <option value="DECLINED" th:selected="${status == 'DECLINED'}">Declined (demo)</option>
+                <option value="WITHDRAWN" th:selected="${status == 'WITHDRAWN'}">Withdrawn</option>
+            </select>
+        </label>
+        <label class="field field--grow" for="programId">Program
+            <select id="programId" name="programId">
+                <option value="" th:selected="${selectedProgramId == ''}">All programs</option>
+                <option th:each="program : ${programs}"
+                        th:value="${program.id}"
+                        th:selected="${selectedProgramId == program.id.toString()}"
+                        th:text="${program.name}">Example program</option>
+            </select>
+        </label>
+        <button type="submit">Apply filters</button>
+    </form>
+    <section class="record-list" th:if="${!applications.isEmpty()}" aria-label="Your programme applications">
+        <article class="application-card" th:each="demoApplication : ${applications}">
+            <p class="eyebrow">Application record</p>
+            <h2 th:text="${demoApplication.programName}">Demo program</h2>
+            <p><span class="status-tag" th:classappend="${demoApplication.status == 'WITHDRAWN' or demoApplication.status == 'DECLINED'} ? ' status-tag--withdrawn' : ''" th:text="${demoApplication.status}">SUBMITTED</span></p>
+            <dl class="record-meta">
+                <div><dt>Eligibility result</dt><dd th:text="${demoApplication.eligibilityOutcome}">NOT_EVALUATED</dd></div>
+                <div><dt>Rules version</dt><dd th:text="${demoApplication.rulesetVersion}">1</dd></div>
+                <div><dt>Criteria version</dt><dd th:text="${demoApplication.programCriteriaVersion}">1</dd></div>
+                <div><dt>Created</dt><dd><time th:datetime="${demoApplication.submittedAt}" th:text="${@utcTime.format(demoApplication.submittedAt)}">15 Oct 2026, 12:00 PM UTC</time></dd></div>
+            </dl>
+            <a class="program-link" th:if="${selectedProgramId != ''}" th:href="@{/applications/{id}(id=${demoApplication.id},returnPage=${page},returnStatus=${status},returnProgramId=${selectedProgramId})}">View record and history <span aria-hidden="true">→</span></a>
+            <a class="program-link" th:unless="${selectedProgramId != ''}" th:href="@{/applications/{id}(id=${demoApplication.id},returnPage=${page},returnStatus=${status})}">View record and history <span aria-hidden="true">→</span></a>
+        </article>
+    </section>
+    <nav class="pagination" th:if="${totalPages > 1}" aria-label="Application list pages">
+        <a th:if="${hasPrevious}" th:href="@{/applications(page=${page - 1},status=${status},programId=${selectedProgramId})}">← Previous</a>
+        <span th:unless="${hasPrevious}">First page</span>
+        <span>Page <strong th:text="${page + 1}">1</strong> of <strong th:text="${totalPages}">1</strong> · <span th:text="${totalItems}">0</span> records</span>
+        <a th:if="${hasNext}" th:href="@{/applications(page=${page + 1},status=${status},programId=${selectedProgramId})}">Next →</a>
+        <span th:unless="${hasNext}">Last page</span>
+    </nav>
+    <p class="empty-state" th:if="${applications.isEmpty() and status == 'ALL' and selectedProgramId == ''}">No applications yet. <a href="/programs">Browse programmes</a>.</p>
+    <p class="empty-state" th:if="${applications.isEmpty() and (status != 'ALL' or selectedProgramId != '')}">No records match those filters. <a href="/applications">Clear filters</a>.</p>
+    </section>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

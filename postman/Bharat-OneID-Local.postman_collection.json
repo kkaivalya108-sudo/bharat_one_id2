@@ -1,0 +1,63 @@
+{
+  "info": {
+    "_postman_id": "c4722892-1d17-4c84-81f1-c3bf9e2ea31f",
+    "name": "Bharat OneID - Local API",
+    "description": "Local learning collection for Bharat OneID. OAuth 2.0 Authorization Code with PKCE is configured once at collection level, so both requests use the same token. Use only the fictional demo-citizen account. Never share or commit a generated access token.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "oauth2",
+    "oauth2": [
+      { "key": "tokenName", "value": "Bharat OneID local access token", "type": "string" },
+      { "key": "grant_type", "value": "authorization_code_with_pkce", "type": "string" },
+      { "key": "redirect_uri", "value": "https://oauth.pstmn.io/v1/callback", "type": "string" },
+      { "key": "authUrl", "value": "http://localhost:8081/realms/bharat-oneid/protocol/openid-connect/auth", "type": "string" },
+      { "key": "accessTokenUrl", "value": "http://localhost:8081/realms/bharat-oneid/protocol/openid-connect/token", "type": "string" },
+      { "key": "clientId", "value": "bharat-oneid-api", "type": "string" },
+      { "key": "clientSecret", "value": "", "type": "string" },
+      { "key": "scope", "value": "openid oneid-api-audience", "type": "string" },
+      { "key": "challengeAlgorithm", "value": "S256", "type": "string" },
+      { "key": "client_authentication", "value": "body", "type": "string" },
+      { "key": "addTokenTo", "value": "header", "type": "string" },
+      { "key": "headerPrefix", "value": "Bearer", "type": "string" }
+    ]
+  },
+  "item": [
+    {
+      "name": "GET List programs",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": {
+          "raw": "http://localhost:8080/api/v1/programs",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["api", "v1", "programs"]
+        },
+        "description": "Lists the fictional demo program catalog. Expected result after authentication: 200 OK."
+      },
+      "response": []
+    },
+    {
+      "name": "GET My OneID account",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": {
+          "raw": "http://localhost:8080/api/v1/me",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["api", "v1", "me"]
+        },
+        "description": "Shows the signed-in user's internal Bharat OneID account reference. Expected result after authentication: 200 OK."
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    { "key": "apiBaseUrl", "value": "http://localhost:8080", "type": "string" },
+    { "key": "keycloakBaseUrl", "value": "http://localhost:8081", "type": "string" }
+  ]
+}

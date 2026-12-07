@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f4f7f5"><meta name="_csrf" th:content="${_csrf.token}"><meta name="_csrf_header" th:content="${_csrf.headerName}">
+    <title>Create your OneID · Bharat OneID</title><link rel="stylesheet" href="/css/site.css">
+</head>
+<body th:attr="data-signup-challenge=${hardwareChallenge},data-fingerprint-slot=${fingerprintSlot},data-fingerprint-ready=${fingerprintReady},data-card-ready=${cardReady}">
+<div th:replace="~{fragments/layout :: header}"></div>
+<main class="page page--wide">
+    <section class="page-intro"><p class="eyebrow">New account · Hardware ready</p><h1>Create your Bharat OneID</h1><p class="lead">Your demo card and fingerprint are ready. Enter your sample profile and choose a password. Your OneID number will be generated after the account is created.</p><p><a class="program-link" href="/hardware-demo">Review hardware setup</a></p></section>
+    <aside class="notice"><strong>Local demo only.</strong> Use invented details and generated images only. Fingerprints stay in the sensor. The card UID is stored only as a one-way digest. A browser-connected ESP32 can be imitated, and an RC522 card can be copied; this is not real identity security.</aside>
+    <p class="error" th:if="${signupError}" th:text="${signupError}" role="alert"></p>
+    <p class="error" th:if="${param.hardwareRequired}" role="alert">Connect the sensor and complete both the fingerprint and card steps before creating the account.</p>
+    <form class="panel signup-form" method="post" action="/signup" autocomplete="on" data-signup-form>
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+        <section class="profile-section signup-section">
+            <div class="profile-section-heading"><span class="section-number">01</span><div><h2>Your profile</h2><p>These fields become part of your local OneID demo profile.</p></div></div>
+            <div class="profile-fields">
+                <label class="field field--grow" for="displayName">Display name <span class="required-mark">Required</span><input id="displayName" name="displayName" type="text" maxlength="80" autocomplete="name" required th:value="${formValues == null ? '' : formValues.displayName}"></label>
+                <label class="field" for="birthDate">Date of birth <span class="required-mark">Required</span><input id="birthDate" name="birthDate" type="date" autocomplete="bday" required th:value="${formValues == null ? '' : formValues.birthDate}"></label>
+                <label class="field" for="gender">Gender <span class="required-mark">Required</span><select id="gender" name="gender" required><option value="">Choose a gender</option><option value="MALE" th:selected="${formValues != null and formValues.gender == 'MALE'}">Male</option><option value="FEMALE" th:selected="${formValues != null and formValues.gender == 'FEMALE'}">Female</option><option value="TRANSGENDER" th:selected="${formValues != null and formValues.gender == 'TRANSGENDER'}">Transgender</option></select></label>
+                <label class="field" for="demoPhone">Contact sample fragment <span class="optional-mark">Optional · up to 4 digits</span><input id="demoPhone" name="demoPhone" type="tel" inputmode="numeric" pattern="[0-9]{0,4}" maxlength="4" autocomplete="off" placeholder="Up to 4 digits" th:value="${formValues == null ? '' : formValues.demoPhone}"></label>
+                <label class="field" for="stateOrTerritory">State or union territory <span class="required-mark">Required</span><select id="stateOrTerritory" name="stateOrTerritory" required><option value="">Choose a state or union territory</option><option th:each="state : ${states}" th:value="${state}" th:text="${state}" th:selected="${formValues != null and formValues.stateOrTerritory == state}">Maharashtra</option></select></label>
+                <label class="field" for="district">District <span class="required-mark">Required</span><input id="district" name="district" type="text" maxlength="80" required th:value="${formValues == null ? '' : formValues.district}"></label>
+                <label class="field" for="preferredLanguage">Mother tongue language <span class="required-mark">Required</span><select id="preferredLanguage" name="preferredLanguage" required><option value="">Choose your mother tongue</option><option th:each="language : ${languages}" th:value="${language}" th:text="${language}" th:selected="${formValues != null and formValues.preferredLanguage == language}">Marathi</option></select></label>
+                <label class="field" for="casteCategory">Caste category <span class="required-mark">Required</span><select id="casteCategory" name="casteCategory" required><option value="">Choose a category</option><option value="GENERAL" th:selected="${formValues != null and formValues.casteCategory == 'GENERAL'}">Open / General</option><option value="OBC" th:selected="${formValues != null and formValues.casteCategory == 'OBC'}">OBC</option><option value="SC" th:selected="${formValues != null and formValues.casteCategory == 'SC'}">SC</option><option value="ST" th:selected="${formValues != null and formValues.casteCategory == 'ST'}">ST</option><option value="OTHER" th:selected="${formValues != null and formValues.casteCategory == 'OTHER'}">Other</option></select></label>
+                <label class="field" for="religion">Religion <span class="required-mark">Required</span><select id="religion" name="religion" required><option value="">Choose a religion</option><option value="HINDU" th:selected="${formValues != null and formValues.religion == 'HINDU'}">Hindu</option><option value="MUSLIM" th:selected="${formValues != null and formValues.religion == 'MUSLIM'}">Muslim</option><option value="CHRISTIAN" th:selected="${formValues != null and formValues.religion == 'CHRISTIAN'}">Christian</option><option value="SIKH" th:selected="${formValues != null and formValues.religion == 'SIKH'}">Sikh</option><option value="BUDDHIST" th:selected="${formValues != null and formValues.religion == 'BUDDHIST'}">Buddhist</option><option value="JAIN" th:selected="${formValues != null and formValues.religion == 'JAIN'}">Jain</option><option value="OTHER" th:selected="${formValues != null and formValues.religion == 'OTHER'}">Other</option></select></label>
+                <label class="field" for="annualHouseholdIncome">Annual household income sample (₹) <span class="required-mark">Required</span><input id="annualHouseholdIncome" name="annualHouseholdIncome" type="number" min="0" max="1000000000" step="1" placeholder="e.g. 240000" required th:value="${formValues == null ? '' : formValues.annualHouseholdIncome}"></label>
+            </div>
+        </section>
+        <section class="profile-section signup-section">
+            <div class="profile-section-heading"><span class="section-number">02</span><div><h2>Choose a password</h2><p>At least 12 characters. Use the same password when you sign in later.</p></div></div>
+            <div class="profile-fields">
+                <label class="field" for="password">Password<input id="password" name="password" type="password" minlength="12" maxlength="128" autocomplete="new-password" required></label>
+                <label class="field" for="confirmPassword">Confirm password<input id="confirmPassword" name="confirmPassword" type="password" minlength="12" maxlength="128" autocomplete="new-password" required></label>
+            </div>
+        </section>
+        <div class="profile-save-row"><p class="muted">The card digest and fingerprint sensor slot will be linked to this OneID when you create the account.</p><button type="submit">Create my OneID</button></div>
+    </form>
+    <p class="auth-switch">Already have an account? <a href="/login">Sign in with your Bharat OneID</a></p>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

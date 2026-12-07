@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f5f0"><title>Hardware setup · Bharat OneID</title>
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+    <link rel="stylesheet" href="/css/site.css">
+    <script src="/js/hardware-setup.js?v=20261207-serial-fix1" defer></script>
+</head>
+<body th:attr="data-hardware-purpose=${pairing ? 'pair' : (editing ? 'edit' : 'setup')}, data-hardware-challenge=${hardwareChallenge}, data-fingerprint-slot=${fingerprintSlot}, data-fingerprint-ready=${fingerprintReady}, data-card-ready=${cardReady}">
+<div th:replace="~{fragments/layout :: header}"></div>
+<main class="page page--wide hardware-page">
+    <section class="page-intro">
+        <p class="eyebrow">Your OneID · Hardware demo</p>
+        <h1 th:text="${pairing ? 'Pair hardware to your OneID' : 'Connect your ESP32'}">Connect your ESP32</h1>
+        <p class="lead">Connect the RC522 and fingerprint demo over USB to see their events here.</p>
+        <p class="lead hardware-edit-prompt" th:if="${editing}">To edit your OneID profile, scan its enrolled fingerprint or paired RFID card after connecting. A successful demo check opens the editor for 15 minutes.</p>
+        <p class="lead" th:if="${pairing and !pairAlreadyExists}">First store an RFID card, then enroll a fingerprint. Press Save pairing to attach both to the OneID you are signed into.</p>
+    </section>
+
+    <section class="account-box" th:if="${pairAlreadyExists}"><h2>Hardware is already paired</h2><p>This OneID already has a card and fingerprint. To replace them, the project needs a separate recovery and replacement flow.</p><a class="button-secondary" href="/profile">Back to your OneID</a></section>
+    <section class="account-box" th:if="${pairing and !pairAlreadyExists}" aria-labelledby="pairing-status-heading">
+        <div class="section-heading"><div><p class="eyebrow">Save to account</p><h2 id="pairing-status-heading">Pairing progress</h2></div></div>
+        <p data-pair-fingerprint>Status: fingerprint not enrolled.</p><p data-pair-card>Status: RFID card not stored.</p>
+        <form method="post" action="/profile/hardware/pair"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><button class="button" type="submit" data-save-pairing disabled>Save pairing to my OneID</button></form>
+        <p class="field-help" data-pair-message role="status" aria-live="polite">Complete both separate steps below before saving.</p>
+    </section>
+
+    <section class="account-box hardware-safety" aria-labelledby="hardware-safety-heading">
+        <div class="security-symbol" aria-hidden="true">ⓘ</div>
+        <div>
+            <h2 id="hardware-safety-heading">Learning demo only</h2>
+            <p th:if="${editing or pairing}">This demo checks or stores a fingerprint sensor slot and a digest of the paired RC522 card UID for the signed-in OneID. Browser sensor messages can be imitated and RC522 UIDs can be copied. Do not use this for real identity or security.</p>
+            <p th:unless="${editing}">Fingerprint templates stay inside the sensor. The app stores only the assigned fingerprint slot and a one-way digest of the paired card UID. These are local demo credentials; messages can be imitated and RC522 UIDs copied.</p>
+        </div>
+    </section>
+
+    <section class="account-box hardware-connect-box" aria-labelledby="hardware-connect-heading" th:unless="${pairing and pairAlreadyExists}">
+        <div class="section-heading">
+            <div><p class="eyebrow">Step 1</p><h2 id="hardware-connect-heading">Connect by USB</h2></div>
+            <span class="hardware-connection-state" data-connection-state>Not connected</span>
+        </div>
+        <p>Connect the ESP32 with a USB data cable. Close Arduino Serial Monitor first; only one program can use the ESP32 serial port at a time. Choose the ESP32 port when your browser asks.</p>
+        <div class="page-actions hardware-actions">
+            <button class="button" type="button" data-connect>Connect ESP32</button>
+            <button class="button-secondary" type="button" data-disconnect disabled>Disconnect</button>
+            <button class="button-secondary" type="button" data-scan-rfid disabled th:text="${pairing ? 'Store RFID card' : 'Scan paired RFID card'}">Scan paired RFID card</button>
+        </div>
+        <p class="field-help" data-browser-note>Works in a supported desktop browser such as Chrome or Edge on localhost. The browser asks you to approve access to the selected USB serial port.</p>
+        <p class="field-help" data-device-message role="status" aria-live="polite">Waiting for the ESP32.</p>
+    </section>
+
+    <section class="account-box" aria-labelledby="finger-enrollment-heading" th:if="${pairing and !pairAlreadyExists}">
+        <div class="section-heading"><div><p class="eyebrow">Step 2</p><h2 id="finger-enrollment-heading">Enroll a demo fingerprint</h2></div></div>
+        <p>Enrolling asks the fingerprint sensor to save a template in its own memory. Follow the sensor instructions. Close Arduino Serial Monitor while the browser is connected.</p>
+        <div class="page-actions hardware-actions">
+            <button class="button-secondary" type="button" th:attr="data-enroll=${fingerprintSlot}" disabled th:if="${pairing}" th:text="|Enroll fingerprint · slot ${fingerprintSlot}|">Enroll fingerprint</button>
+        </div>
+        <p class="field-help">Use only your own finger for this educational demo. Do not enroll real users or use these sensor results for identity decisions.</p>
+    </section>
+
+    <section class="account-box hardware-events-box" aria-labelledby="hardware-events-heading">
+        <div class="section-heading"><div><p class="eyebrow">Live device messages</p><h2 id="hardware-events-heading">What the sensors report</h2></div><span class="hardware-event-count" data-event-count>0 messages</span></div>
+        <p class="field-help">This list lives only in this browser tab. It is cleared when you leave or reload this page.</p>
+        <ol class="hardware-event-list" data-event-list aria-live="polite" aria-relevant="additions">
+            <li class="hardware-event-empty" data-event-empty>No messages received yet.</li>
+        </ol>
+    </section>
+
+    <div class="page-actions"><a class="button-secondary" href="/profile">Back to your OneID</a><a class="button-secondary" href="/profile/edit">Edit profile</a></div>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>
